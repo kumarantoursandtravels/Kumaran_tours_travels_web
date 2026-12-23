@@ -31,9 +31,27 @@ export function packageEnquire(p: Package, label: string, className: string): Sa
 }
 
 /**
- * The short package card (Packages page and "More packages" on a package's page): image with
- * the category and duration badges, name, a 2-line description, up to two meta items, the price
- * and two buttons. Everything else is on the package's own page.
+ * The category and duration badges, in a row above the package's name (outside the photo, so
+ * they never hide part of it). Empty when the package has neither.
+ */
+export function packageBadges(p: Package, indent: string): SafeHtml | '' {
+  if (!p.category_label && !p.duration_label) return '';
+  return html`${indent}<div class="pk-badges">${p.category_label ? html`<span class="package-category-badge">${p.category_label}</span>` : ''}${
+    p.duration_label ? html`<span class="package-duration-badge"><i class="far fa-clock" aria-hidden="true"></i> ${p.duration_label}</span>` : ''
+  }</div>
+`;
+}
+
+/** The main photo's shape (width/height attributes): its natural size, or 16:10 when unknown. */
+export function packageImageSize(p: Package): { width: number; height: number; naturalWidth?: number } {
+  const s = p.image_size;
+  return s ? { width: s.width, height: s.height, naturalWidth: s.width } : { width: 800, height: 500 };
+}
+
+/**
+ * The short package card (Packages page and "More packages" on a package's page): the whole
+ * photo (never cropped), the category and duration badges, name, a 2-line description, up to two
+ * meta items, the price and two buttons. Everything else is on the package's own page.
  */
 export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
   const url = packageUrl(p);
@@ -44,14 +62,11 @@ export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
                 alt: p.image_alt || p.title,
                 className: 'pk-card-img',
                 sizes: '(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw',
-                width: 800,
-                height: 500,
+                ...packageImageSize(p),
               })}</a>
-${p.category_label ? html`              <span class="package-category-badge">${p.category_label}</span>` : ''}
-${p.duration_label ? html`              <span class="package-duration-badge"><i class="far fa-clock" aria-hidden="true"></i> ${p.duration_label}</span>` : ''}
             </div>
             <div class="package-card-body">
-              <h3><a href="${url}" class="ket-title-link pk-card-title-link">${p.title}</a></h3>
+${packageBadges(p, '              ')}              <h3><a href="${url}" class="ket-title-link pk-card-title-link">${p.title}</a></h3>
 ${p.summary ? html`              <p class="package-card-desc pk-card-desc">${p.summary}</p>` : ''}
 ${
   p.meta.length

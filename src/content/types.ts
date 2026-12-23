@@ -248,6 +248,8 @@ export interface Package {
   og_image: string | null;
   /** When the package was added (database rows; the seed content has none). Newest first on ties. */
   created_at?: string;
+  /** Natural size of `image`, added when the content is loaded (null: unknown). Not a column. */
+  image_size?: ImageSize | null;
 }
 
 export interface Vehicle {

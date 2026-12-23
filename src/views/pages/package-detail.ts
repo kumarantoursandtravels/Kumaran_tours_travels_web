@@ -12,7 +12,7 @@ import { waLink } from '@/lib/whatsapp';
 import { byOrder } from '@/lib/sort';
 import { packageSeo } from '@/lib/seo';
 import { tripNode } from '../json-ld';
-import { packageCard, packageEnquire, packagePrice, packageUrl } from './packages';
+import { packageBadges, packageCard, packageEnquire, packageImageSize, packagePrice, packageUrl } from './packages';
 
 /** The published package with this slug, or undefined. */
 export function findPackage(c: SiteContent, slug: string): Package | undefined {
@@ -40,13 +40,13 @@ const paragraphs = (text: string) =>
 function gallery(p: Package): SafeHtml {
   const images = [...new Set([p.image, ...(p.gallery ?? [])].map((s) => (s ?? '').trim()).filter(Boolean))];
   const alt = (i: number) => (i === 0 ? p.image_alt || p.title : `${p.title}: photo ${i + 1} of ${images.length}`);
+  // The whole photo at its own shape (the badges are above the title, not on the photo).
+  const size = images[0] === p.image ? packageImageSize(p) : { width: 1200, height: 750 };
   const main = (src: string, i: number) =>
-    heroImg({ src, alt: alt(i), className: 'pkd-main-img', sizes: '(min-width: 1024px) 66vw, 100vw', width: 1200, height: 750, eager: i === 0 });
+    heroImg({ src, alt: alt(i), className: 'pkd-main-img', sizes: '(min-width: 1024px) 66vw, 100vw', ...size, eager: i === 0 });
   return html`        <div class="pkd-gallery"${images.length > 1 ? html` data-pkd-gallery` : ''}>
           <div class="pkd-main">
             ${main(images[0], 0)}
-${p.category_label ? html`            <span class="package-category-badge">${p.category_label}</span>` : ''}
-${p.duration_label ? html`            <span class="package-duration-badge"><i class="far fa-clock" aria-hidden="true"></i> ${p.duration_label}</span>` : ''}
           </div>
 ${
   images.length > 1
@@ -182,7 +182,7 @@ export function renderPackageDetail(c: SiteContent, p: Package): string {
     <section class="pkd">
       <div class="inner-container">
         ${breadcrumb(p.title, [{ href: '/packages', label: 'Packages' }])}
-        <h1 class="pkd-title">${p.title}</h1>
+${packageBadges(p, '        ')}        <h1 class="pkd-title">${p.title}</h1>
         <div class="pkd-layout">
 ${gallery(p)}
 ${summaryCard(p, wa)}

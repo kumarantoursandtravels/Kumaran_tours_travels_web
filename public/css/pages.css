@@ -818,10 +818,12 @@ body.inner-page {
 /* ============================================
    PACKAGES PAGE STYLES
    ============================================ */
-/* Short package cards: 1 column, 2 from 600px, 3 from 1024px; cards in a row share one height */
+/* Short package cards: 1 column, 2 from 600px, 3 from 1024px. Each photo is shown whole at its
+   own shape, so cards in a row may differ in height: they line up at the top. */
 .packages-editorial-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 24px;
 }
 
@@ -885,22 +887,41 @@ body.inner-page {
   text-align: center;
 }
 
+/* The whole photo (never cropped or zoomed), inset from the card's rounded corners so they do not
+   clip it; square-ish 6 px corners, a light gray while it loads. */
 .package-card-media {
   position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #181818;
+  padding: 10px 10px 0;
 }
 
 .package-card-media img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.55s ease;
+  height: auto;
+  border-radius: 6px;
+  background: #f5f5f5;
 }
 
-.package-editorial-card:hover .package-card-media img {
-  transform: scale(1.06);
+/* Category and duration badges: a row above the package's name (cards and the package page). */
+.pk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pk-badges .package-category-badge,
+.pk-badges .package-duration-badge {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.4;
+}
+
+.pk-badges .package-category-badge {
+  border: 1px solid var(--border-subtle); /* the white pill, now on a white card */
 }
 
 .package-duration-badge {
@@ -953,20 +974,15 @@ body.inner-page {
 }
 
 /* Short card: one image link, a 2-line description, one meta row, the price and two buttons */
-.package-card-media .package-category-badge,
-.package-card-media .package-duration-badge {
-  pointer-events: none; /* clicks go to the image link underneath */
-}
-
 .pk-card-img-link {
   display: block;
   width: 100%;
-  height: 100%;
+  border-radius: 6px;
 }
 
 .pk-card-img-link:focus-visible {
   outline: 3px solid var(--gold);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 .pk-card-title-link:focus-visible {
@@ -3462,19 +3478,18 @@ body.inner-page {
   min-width: 0;
 }
 
+/* The whole photo at its own shape (never cropped), 6 px corners, light gray while it loads. */
 .pkd-main {
   position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 22px;
+  border-radius: 6px;
   overflow: hidden;
-  background: #181818;
+  background: #f5f5f5;
 }
 
 .pkd-main-img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
 .pkd-thumbs {

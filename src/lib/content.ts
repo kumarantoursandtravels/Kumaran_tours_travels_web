@@ -111,6 +111,16 @@ export async function withGallerySizes(gallery: GalleryItem[], cover: GalleryCov
   };
 }
 
+/**
+ * Adds the natural pixel size of each package's main photo: cards and the package page show it
+ * whole (not cropped), so the page needs its shape before it loads. Cached with the rest.
+ */
+export async function withPackageSizes(packages: Package[]): Promise<Package[]> {
+  const origin = siteUrl();
+  const sizes = await Promise.all(packages.map((p) => probeImageSize(p.image, origin)));
+  return packages.map((p, i) => ({ ...p, image_size: sizes[i] ?? null }));
+}
+
 function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
   if (result.error) throw new Error(`Failed to load ${what}: ${result.error.message}`);
   if (result.data === null) throw new Error(`Missing ${what} — run the seed (npm run seed)`);
@@ -142,10 +152,11 @@ async function loadFromSupabase(): Promise<SiteContent> {
 
   // Reading the image sizes takes a request per file: all at once.
   const settings = pageRows.find((r) => r.key === 'site_settings')?.data;
-  const [heroSized, aboutSized, gallerySized] = await Promise.all([
+  const [heroSized, aboutSized, gallerySized, packagesSized] = await Promise.all([
     withHeroSizes(normalizeHero(must(hero, 'hero section') as Record<string, unknown>)),
     withAboutBanner(page<AboutPageContent>('about')),
     withGallerySizes(must(gallery, 'gallery') as GalleryItem[], normalizeGalleryCover(settings)),
+    withPackageSizes(must(packages, 'packages') as Package[]),
   ]);
 
   return {
@@ -163,7 +174,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
     contactPage: page<ContactPageContent>('contact'),
     seo: Object.fromEntries((must(seo, 'SEO meta') as SeoMeta[]).map((s) => [s.page_key, s])),
     services: must(services, 'services') as Service[],
-    packages: must(packages, 'packages') as Package[],
+    packages: packagesSized,
     vehicles: must(vehicles, 'vehicles') as Vehicle[],
     places: must(places, 'destinations') as Place[],
     ...gallerySized,
@@ -173,7 +184,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
   };
 }
 
-const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v6'], {
+const cachedSupabaseContent = unstable_cache(loadFromSupabase, ['site-content-v7'], {
   tags: [CONTENT_TAG],
   revalidate: 3600,
 });
@@ -186,6 +197,7 @@ export async function getSiteContent(): Promise<SiteContent> {
       hero: await withHeroSizes(seedContent.hero),
       about: await withAboutBanner(seedContent.about),
       ...(await withGallerySizes(seedContent.gallery, seedContent.galleryCover)),
+      packages: await withPackageSizes(seedContent.packages),
     };
   if (source !== 'supabase') throw new Error(`Unknown CONTENT_SOURCE "${source}"`);
   return cachedSupabaseContent();
