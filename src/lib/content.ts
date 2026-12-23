@@ -136,7 +136,7 @@ async function loadFromSupabase(): Promise<SiteContent> {
     db.from('page_content').select('key, data'),
     db.from('seo_meta').select('*'),
     db.from('services').select('*').eq('is_published', true).order('sort_order'),
-    db.from('packages').select('*').eq('is_published', true).order('sort_order').order('created_at', { ascending: false }),
+    db.from('packages').select('*').eq('is_published', true).order('created_at', { ascending: false }).order('sort_order'),
     db.from('vehicles').select('*').eq('is_published', true).order('sort_order'),
     db.from('places').select('*').eq('is_published', true).order('sort_order'),
     db.from('gallery_items').select('*').eq('is_published', true).order('sort_order'),

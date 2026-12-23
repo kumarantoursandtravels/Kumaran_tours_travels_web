@@ -3,7 +3,7 @@ import { html, raw, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
 import { renderHero, renderHeroPreload } from '../hero';
 import { cardImg } from '../hero-image';
-import { byOrder, packageOrder } from '@/lib/sort';
+import { byOrder, listedPackages } from '@/lib/sort';
 import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
 import { resolveServiceLink } from '@/lib/service-links';
@@ -21,7 +21,7 @@ export function renderHome(c: SiteContent): string {
   const linkTargets = { packageSlugs: c.packages.map((p) => p.slug), serviceSectionSlugs: c.services.filter((s) => s.show_on_services_page).map((s) => s.slug) };
   const featured = c.places.filter((p) => p.is_featured).sort(byOrder('featured_sort_order'));
   const fleet = c.vehicles.filter((v) => v.show_on_home).sort(byOrder('home_sort_order'));
-  const pkgs = c.packages.filter((p) => p.is_published && p.show_on_home).sort(packageOrder);
+  const pkgs = listedPackages(c.packages, 'home');
   const carousel = c.gallery.filter((g) => g.show_in_home_carousel).sort(byOrder('sort_order'));
   const reviews = [...c.testimonials].sort(byOrder('sort_order'));
 

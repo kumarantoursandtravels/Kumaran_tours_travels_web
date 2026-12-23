@@ -90,7 +90,7 @@ test('unknown or unpublished slugs are not found', async () => {
   assert.equal(findPackage(withPackage({ is_published: false }), 'ooty-getaway'), undefined);
 });
 
-test('packages are listed by the admin order, then newest first (Packages page and Home)', async () => {
+test('packages are listed newest first; sort order only breaks ties (Packages page and Home)', async () => {
   const base = seedContent.packages[0];
   const pkg = (slug: string, sort_order: number, created_at: string, show_on_home = true): Package => ({ ...base, slug, title: slug, sort_order, created_at, show_on_home, is_published: true });
   const c: SiteContent = {
@@ -106,9 +106,9 @@ test('packages are listed by the admin order, then newest first (Packages page a
   };
   const order = (out: string, re: RegExp) => [...out.matchAll(re)].map((m) => m[1]);
   const listed = order((await views()).renderPackages(c), /<article class="package-editorial-card"[^>]*>[\s\S]*?href="\/packages\/([a-z0-9-]+)"/g);
-  assert.deepEqual(listed, ['added-today', 'older-a', 'older-b', 'same-order-new', 'same-order-old']);
+  assert.deepEqual(listed, ['added-today', 'same-order-new', 'older-a', 'older-b', 'same-order-old']);
   const home = order((await import('../../src/views/pages/home')).renderHome(c), /<a href="\/packages\/([a-z0-9-]+)" class="pkg-card">/g);
-  assert.deepEqual(home, ['added-today', 'older-a', 'older-b', 'same-order-new', 'same-order-old']);
+  assert.deepEqual(home, ['added-today', 'same-order-new', 'older-a', 'older-b', 'same-order-old']);
 });
 
 test('package photos are shown whole: natural size, badges above the title (not on the photo)', async () => {
