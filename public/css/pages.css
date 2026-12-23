@@ -1308,6 +1308,12 @@ body.inner-page {
   flex-shrink: 0;
 }
 
+/* Contact page, "Phone Numbers": the fa-phone-alt glyph faces right; mirrored to the usual
+   handset (earpiece top-left, mouthpiece bottom-right). Only this icon. */
+.contact-phone-icon {
+  transform: scaleX(-1);
+}
+
 .contact-detail-body h3 {
   font-family: var(--font-sans);
   font-size: 17px;

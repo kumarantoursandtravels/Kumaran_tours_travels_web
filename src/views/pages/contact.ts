@@ -102,7 +102,7 @@ ${p.form.services.map((s) => html`                  <option value="${s}">${s}</o
 
         <div class="contact-info-stack">
           <div class="contact-detail-card">
-            <div class="contact-detail-icon"><i class="fas fa-phone-alt"></i></div>
+            <div class="contact-detail-icon"><i class="fas fa-phone-alt contact-phone-icon"></i></div>
             <div class="contact-detail-body">
               <h3>Phone Numbers</h3>
 ${info.phones.map((ph) => html`              <a href="tel:${ph.tel}">${ph.display}</a>`)}
