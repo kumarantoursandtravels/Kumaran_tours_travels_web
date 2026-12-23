@@ -160,7 +160,7 @@ function topbarStyle(c: ContactInfo): string {
 }
 
 /**
- * Slim bar above the nav (≥ 1024 px): the phone numbers on the left (the first two from Contact
+ * Slim bar above the nav (all screen sizes; one compact row on phones): the phone numbers on the left (the first two from Contact
  * settings, the same list the footer shows; one when only one is set), and Contact Us.
  */
 function renderUtilityBar(c: ContactInfo) {

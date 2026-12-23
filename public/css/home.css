@@ -268,7 +268,7 @@ body.home-page section {
   box-shadow: none;
 }
 
-/* Utility bar (≥ 1024 px): the phone number on the left, Contact Us on the right. Scrolls away;
+/* Utility bar (all widths; tablets and phones: see below): the phone numbers on the left, Contact Us on the right. Scrolls away;
    the nav below it stays sticky. */
 /* Colours: admin (Contact settings → Top bar) sets --ket-topbar-bg and a readable
    --ket-topbar-fg (black or white) on the bar itself; without them, the original look. */
@@ -340,6 +340,51 @@ body.home-page section {
   background: currentColor;
   color: var(--ket-topbar-fg, var(--dark));
   opacity: 0.3;
+}
+
+/* Utility bar on tablets and phones: one row, never wrapping. Its height is --ket-utility-h
+   (the sticky nav sits at top: 0 and the menu panel is placed from the nav's own position, so
+   nothing else depends on it). Tablets (768–1023 px): as on desktop, 14 px text. Phones: 36 px,
+   12.5 px text; under 420 px only the first number (the second would not fit on one line). */
+@media (max-width: 1023px) {
+  .ket-utility-inner {
+    height: var(--ket-utility-h, 40px);
+  }
+
+  .ket-utility-link {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ket-utility {
+    --ket-utility-h: 36px;
+  }
+
+  .ket-utility-inner {
+    gap: 10px;
+  }
+
+  .ket-utility-link {
+    gap: 6px;
+    font-size: 12.5px;
+  }
+
+  .ket-utility-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ket-utility-phones {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 419px) {
+  .ket-utility-sep,
+  .ket-utility-sep + .ket-utility-link {
+    display: none;
+  }
 }
 
 .home-nav-links a::after {
@@ -1857,8 +1902,9 @@ body.home-page #backToTop {
   }
 }
 
-/* Tablet & Mobile navigation (under 1024 px): the hamburger menu; no utility bar, nav icons
-   or nav pill (the Enquire pill is inside the menu panel). */
+/* Tablet & Mobile navigation (under 1024 px): the hamburger menu; no nav icons or nav pill (the
+   Enquire pill is inside the menu panel). The utility bar stays (see "Utility bar on tablets and
+   phones" below). */
 @media (max-width: 1023px) {
 
   .home-nav-right,
@@ -1866,8 +1912,7 @@ body.home-page #backToTop {
   .nav-actions-right,
   .nav-phones,
   .home-nav .nav-cta-gold,
-  .nav-search-btn,
-  .ket-utility {
+  .nav-search-btn {
     display: none !important;
   }
 
