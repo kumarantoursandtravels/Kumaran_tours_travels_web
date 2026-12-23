@@ -144,3 +144,13 @@ test('list, rows and photos: parsed from repeated fields, blank rows ignored, ro
   assert.match(bad.itinerary, /Row 1/);
   assert.match(bad.gallery, /could not be used/);
 });
+
+test('new package goes first: lowest order - 10 (below zero if need be); others keep theirs', () => {
+  assert.equal(autoFill({ key: 'packages', data: { title: 'A' }, old: null, minOrder: { sort_order: 1 } }).sort_order, -9);
+  assert.equal(autoFill({ key: 'packages', data: { title: 'B' }, old: null, minOrder: { sort_order: -9 } }).sort_order, -19);
+  assert.equal(autoFill({ key: 'packages', data: { title: 'C' }, old: null }).sort_order, 10, 'first package in an empty table');
+  // Other collections still go last.
+  assert.equal(autoFill({ key: 'services', data: { title: 'D' }, old: null, maxOrder: { sort_order: 30 } }).sort_order, 40);
+  // Editing never changes the order.
+  assert.ok(!('sort_order' in autoFill({ key: 'packages', data: { title: 'E' }, old: { title: 'x', sort_order: 5 } })));
+});

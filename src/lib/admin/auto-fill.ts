@@ -116,11 +116,20 @@ const ON_CREATE: Record<string, Row> = {
 /** Order columns: a new record goes last (highest + 10). */
 export const ORDER_COLUMNS: Record<string, string[]> = {
   vehicles: ['sort_order', 'home_sort_order'],
-  packages: ['sort_order'],
   services: ['sort_order'],
   destinations: ['sort_order', 'featured_sort_order'],
   gallery: ['sort_order'],
   testimonials: ['sort_order'],
+};
+
+/**
+ * Order columns where a new record goes FIRST instead (lowest - 10): a new package is listed at
+ * the top of the Packages page and the Home section. The value may go below zero (the column is
+ * a plain integer and every list sorts it numerically), so the other records are never
+ * renumbered and keep their order.
+ */
+export const FIRST_ORDER_COLUMNS: Record<string, string[]> = {
+  packages: ['sort_order'],
 };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -135,10 +144,12 @@ export interface AutoFillInput {
   old: Row | null;
   /** New record: the highest value of each order column now in the table. */
   maxOrder?: Record<string, number>;
+  /** New record: the lowest value of each FIRST_ORDER_COLUMNS column now in the table (empty table: none). */
+  minOrder?: Record<string, number>;
 }
 
 /** The extra columns to save with the form's own fields. */
-export function autoFill({ key, data, old, maxOrder = {} }: AutoFillInput): Row {
+export function autoFill({ key, data, old, maxOrder = {}, minOrder = {} }: AutoFillInput): Row {
   const derived = DERIVED[key] ?? {};
   const next: Row = { ...(old ?? {}), ...data };
   const out: Row = {};
@@ -147,6 +158,7 @@ export function autoFill({ key, data, old, maxOrder = {} }: AutoFillInput): Row 
     Object.assign(out, structuredClone(ON_CREATE[key] ?? {}));
     for (const [col, fn] of Object.entries(derived)) if (!(col in data)) out[col] = fn(next);
     for (const col of ORDER_COLUMNS[key] ?? []) out[col] = Math.max(0, maxOrder[col] ?? 0) + 10;
+    for (const col of FIRST_ORDER_COLUMNS[key] ?? []) out[col] = col in minOrder ? minOrder[col] - 10 : 10;
     return out;
   }
 

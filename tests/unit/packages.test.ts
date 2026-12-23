@@ -89,3 +89,24 @@ test('unknown or unpublished slugs are not found', async () => {
   assert.equal(findPackage(seedContent, 'no-such-package'), undefined);
   assert.equal(findPackage(withPackage({ is_published: false }), 'ooty-getaway'), undefined);
 });
+
+test('packages are listed by the admin order, then newest first (Packages page and Home)', async () => {
+  const base = seedContent.packages[0];
+  const pkg = (slug: string, sort_order: number, created_at: string, show_on_home = true): Package => ({ ...base, slug, title: slug, sort_order, created_at, show_on_home, is_published: true });
+  const c: SiteContent = {
+    ...seedContent,
+    packages: [
+      pkg('older-a', 1, '2026-12-01T00:00:00Z'),
+      pkg('older-b', 2, '2026-12-01T00:00:00Z'),
+      pkg('same-order-old', 29, '2026-12-01T00:00:00Z'),
+      pkg('same-order-new', 29, '2026-12-22T00:00:00Z'),
+      pkg('added-today', -9, '2026-12-23T00:00:00Z'),
+      { ...pkg('hidden', -100, '2026-12-23T00:00:00Z'), is_published: false },
+    ],
+  };
+  const order = (out: string, re: RegExp) => [...out.matchAll(re)].map((m) => m[1]);
+  const listed = order((await views()).renderPackages(c), /<article class="package-editorial-card"[^>]*>[\s\S]*?href="\/packages\/([a-z0-9-]+)"/g);
+  assert.deepEqual(listed, ['added-today', 'older-a', 'older-b', 'same-order-new', 'same-order-old']);
+  const home = order((await import('../../src/views/pages/home')).renderHome(c), /<a href="\/packages\/([a-z0-9-]+)" class="pkg-card">/g);
+  assert.deepEqual(home, ['added-today', 'older-a', 'older-b', 'same-order-new', 'same-order-old']);
+});

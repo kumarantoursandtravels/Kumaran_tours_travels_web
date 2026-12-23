@@ -4,7 +4,7 @@ import { renderPage } from '../layout';
 import { heroTitle, kbBannerMedia, resolveHeroText } from '../page-hero';
 import { ctaBand, ctaButton, curve, phoneButton, sectionIntro } from '../partials';
 import { bannerImg, pictureImg } from '../hero-image';
-import { byOrder } from '@/lib/sort';
+import { packageOrder } from '@/lib/sort';
 import { pageSeo } from '@/lib/seo';
 import { packageListNodes } from '../json-ld';
 
@@ -76,7 +76,7 @@ function searchText(p: Package): string {
 }
 
 export function renderPackages(c: SiteContent): string {
-  const list = c.packages.filter((p) => p.is_published).sort(byOrder('sort_order'));
+  const list = c.packages.filter((p) => p.is_published).sort(packageOrder);
   const phone = c.contact.phones[0];
 
   const hero = resolveHeroText('packages', c);

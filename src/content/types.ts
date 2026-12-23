@@ -246,6 +246,8 @@ export interface Package {
   seo_title: string | null;
   seo_description: string | null;
   og_image: string | null;
+  /** When the package was added (database rows; the seed content has none). Newest first on ties. */
+  created_at?: string;
 }
 
 export interface Vehicle {

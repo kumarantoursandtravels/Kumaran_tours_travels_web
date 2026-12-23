@@ -86,7 +86,8 @@ export const COLLECTIONS: CollectionDef[] = [
     ],
     publicPath: '/packages',
     imageColumn: 'image',
-    defaults: { is_published: false, show_on_home: false },
+    // "Show on home page" starts ticked: a new package is listed first on the Home section too.
+    defaults: { is_published: false, show_on_home: true },
     // Filled in on save: slug, image description, category badge, the two highlights on the card,
     // WhatsApp and enquiry texts, order (auto-fill.ts). SEO title, description and share image
     // are built from the title, short description and photo when the page is shown.

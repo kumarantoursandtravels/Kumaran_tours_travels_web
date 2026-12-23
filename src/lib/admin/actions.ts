@@ -18,7 +18,7 @@ import { CONTACT_INFO_FIELDS, PAGE_DOCS, getCollection, type PageDocKey } from '
 import { isMediaPath, MEDIA_BUCKET } from './media';
 import { SERVICE_LINK_ERROR, isValidServiceLink } from '../service-links';
 import { storeImage } from './store-image';
-import { ORDER_COLUMNS, autoFill, slugify, uniqueSlug } from './auto-fill';
+import { FIRST_ORDER_COLUMNS, ORDER_COLUMNS, autoFill, slugify, uniqueSlug } from './auto-fill';
 
 export interface ActionState {
   ok?: boolean;
@@ -31,8 +31,14 @@ export interface ActionState {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function publicContentChanged() {
+function publicContentChanged(key?: string) {
   revalidateTag(CONTENT_TAG);
+  // Packages: also drop the cached pages that list them (Home, /packages and every
+  // /packages/<slug>), so an added, edited, hidden or deleted package shows at once.
+  if (key === 'packages') {
+    revalidatePath('/');
+    revalidatePath('/packages', 'layout');
+  }
 }
 
 function invalid(fields: Field[], form: FormData, errors: FieldErrors): ActionState {
@@ -86,19 +92,27 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
     const { data: updated, error } = await db.from(def.table).update({ ...data, ...autoFill({ key, data, old }) }).eq('id', id).select('id');
     if (error) return dbFailure(def.fields, form, error);
     if (!updated?.length) return { ok: false, message: 'This item no longer exists (or you are not allowed to edit it).' };
-    publicContentChanged();
+    publicContentChanged(key);
     revalidatePath(`/admin/${key}`, 'layout');
     return { ok: true, message: data.is_published === false ? 'Saved. This item is hidden from the website until you turn on “Show on website”.' : 'Saved. The website is updated.', nonce: Date.now() };
   }
 
-  // New record: last in the list, with every automatic value and a unique slug from its name.
+  // New record: last in the list (a package: first), with every automatic value and a unique
+  // slug from its name.
   const maxOrder: Record<string, number> = {};
   for (const col of ORDER_COLUMNS[key] ?? []) {
     const { data: top, error } = await db.from(def.table).select(col).order(col, { ascending: false }).limit(1);
     if (error) return dbFailure(def.fields, form, error);
     maxOrder[col] = Number((top?.[0] as unknown as Record<string, unknown> | undefined)?.[col]) || 0;
   }
-  const row = { ...def.defaults, ...data, ...autoFill({ key, data, old: null, maxOrder }) };
+  const minOrder: Record<string, number> = {};
+  for (const col of FIRST_ORDER_COLUMNS[key] ?? []) {
+    const { data: low, error } = await db.from(def.table).select(col).order(col, { ascending: true }).limit(1);
+    if (error) return dbFailure(def.fields, form, error);
+    const lowest = Number((low?.[0] as unknown as Record<string, unknown> | undefined)?.[col]);
+    if (low?.length && Number.isFinite(lowest)) minOrder[col] = lowest;
+  }
+  const row = { ...def.defaults, ...data, ...autoFill({ key, data, old: null, maxOrder, minOrder }) };
   let created: { id: string } | null = null;
   for (let attempt = 0; attempt < 2 && !created; attempt++) {
     if (def.slugFrom && !data.slug) {
@@ -114,7 +128,7 @@ export async function saveCollectionItem(key: string, id: string | null, _prev: 
     created = res.data as { id: string };
   }
   if (!created) return { ok: false, message: 'The change could not be saved. Please try again.', values: submittedValues(def.fields, form), nonce: Date.now() };
-  publicContentChanged();
+  publicContentChanged(key);
   revalidatePath(`/admin/${key}`, 'layout');
   redirect(`/admin/${key}/${created.id}?saved=1`);
 }
@@ -125,7 +139,7 @@ export async function deleteCollectionItem(key: string, id: string): Promise<voi
   if (!def || !UUID.test(id)) throw new Error('Unknown item.');
   const { error } = await db.from(def.table).delete().eq('id', id);
   if (error) throw new Error('The item could not be deleted.');
-  publicContentChanged();
+  publicContentChanged(key);
   revalidatePath(`/admin/${key}`, 'layout');
   redirect(`/admin/${key}?deleted=1`);
 }
@@ -136,7 +150,7 @@ export async function setPublished(key: string, id: string, value: boolean): Pro
   if (!def || !UUID.test(id)) throw new Error('Unknown item.');
   const { error } = await db.from(def.table).update({ is_published: value }).eq('id', id);
   if (error) throw new Error('Could not change the published status.');
-  publicContentChanged();
+  publicContentChanged(key);
   revalidatePath(`/admin/${key}`, 'layout');
 }
 
