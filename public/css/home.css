@@ -1508,17 +1508,19 @@ body.home-page section {
 /* ===========================
    7. CURATED TRAVEL PACKAGES (Cardless / Minimal Editorial)
    =========================== */
-/* Each card shows its whole photo at the photo's own shape (never cropped or zoomed), so cards in
-   a row may differ in height: they line up at the top. */
+/* Every card has the same size: a fixed 16:10 box (the original card shape) that the photo fills
+   (object-fit: cover), so no photo changes a card's size. Portrait photos (posters) are anchored
+   to the top, where their title is; the whole photo is shown on the package's own page. */
 .pkg-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  align-items: start;
+  align-items: stretch;
   gap: 20px;
 }
 
 .pkg-card {
   position: relative;
+  aspect-ratio: 16 / 10;
   height: auto;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -1538,8 +1540,14 @@ body.home-page section {
 
 .pkg-card img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   display: block;
+}
+
+.pkg-card img.pkg-card-img--portrait {
+  object-position: center top;
 }
 
 .pkg-card .pkg-overlay {

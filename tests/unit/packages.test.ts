@@ -111,11 +111,11 @@ test('packages are listed newest first; sort order only breaks ties (Packages pa
   assert.deepEqual(home, ['added-today', 'same-order-new', 'older-a', 'older-b', 'same-order-old']);
 });
 
-test('package photos are shown whole: natural size, badges above the title (not on the photo)', async () => {
+test('cards: fixed photo box (posters anchored to the top), badges above the title; package page: whole photo', async () => {
   const c = withPackage({ image_size: { width: 1080, height: 1350 } });
   const out = (await views()).renderPackages(c);
   const card = out.match(/<article class="package-editorial-card"[\s\S]*?<\/article>/)![0];
-  assert.match(card, /class="pk-card-img"[^>]*width="1080" height="1350"/);
+  assert.match(card, /class="pk-card-img pk-card-img--portrait"[^>]*width="800" height="500"/);
   const media = card.match(/<div class="package-card-media">[\s\S]*?<\/div>/)![0];
   assert.ok(!/badge/.test(media), 'no badge over the photo');
   assert.match(card, /<div class="package-card-body">\s*<div class="pk-badges"><span class="package-category-badge">[^<]+<\/span><span class="package-duration-badge">[\s\S]*?<\/div>\s*<h3>/);
@@ -124,5 +124,5 @@ test('package photos are shown whole: natural size, badges above the title (not 
   assert.ok(!/<div class="pkd-main">[\s\S]*?badge[\s\S]*?<\/div>/.test(page.match(/<div class="pkd-main">[\s\S]*?<\/div>/)![0]));
   assert.match(page, /<div class="pk-badges">[\s\S]*?<\/div>\s*<h1 class="pkd-title">/);
   const home = (await import('../../src/views/pages/home')).renderHome(c);
-  assert.match(home, /<a href="\/packages\/ooty-getaway" class="pkg-card"><img[^>]*width="1080" height="1350"/);
+  assert.match(home, /<a href="\/packages\/ooty-getaway" class="pkg-card"><img class="pkg-card-img--portrait"[^>]*width="375" height="235"/);
 });

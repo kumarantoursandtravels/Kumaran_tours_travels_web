@@ -1,4 +1,4 @@
-import type { ImageSize, SiteContent } from '@/content/types';
+import type { SiteContent } from '@/content/types';
 import { html, raw, safeUrl, jsonScript } from '../html';
 import { renderPage } from '../layout';
 import { renderHero, renderHeroPreload } from '../hero';
@@ -8,9 +8,7 @@ import { fallbackUrl, srcSet } from '@/lib/images';
 import { DEFAULT_GALLERY_COLOR } from '@/lib/home-sections';
 import { resolveServiceLink } from '@/lib/service-links';
 import { pageSeo } from '@/lib/seo';
-
-/** A package card photo's shape: its natural size (shown whole, not cropped), or the old 375 × 235 box when unknown. */
-const pkgSize = (s: ImageSize | null | undefined) => (s ? { width: s.width, height: s.height } : { width: 375, height: 235 });
+import { isPortrait } from './packages';
 
 /** Width cap for the blurred Gallery background: blur hides detail, so a small copy is enough. */
 const BLUR_BG_WIDTH = 828;
@@ -133,7 +131,7 @@ ${fleet.map(
       </div>
       <div class="pkg-grid" id="pkgGrid">
 ${pkgs.map(
-  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card">${cardImg({ src: p.image, alt: p.image_alt || p.title, sizes: '(max-width: 600px) 92vw, (max-width: 1023px) 46vw, 375px', ...pkgSize(p.image_size) })}
+  (p) => html`        <a href="/packages/${p.slug}" class="pkg-card">${cardImg({ src: p.image, alt: p.image_alt || p.title, className: isPortrait(p) ? 'pkg-card-img--portrait' : undefined, sizes: '(max-width: 600px) 92vw, (max-width: 1023px) 46vw, 375px', width: 375, height: 235 })}
           <div class="pkg-overlay"></div>
           <div class="pkg-info">
             <h4>${p.title}</h4><span>${p.home_duration_label || p.duration_label}</span>

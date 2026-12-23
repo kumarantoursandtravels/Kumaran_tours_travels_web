@@ -818,12 +818,14 @@ body.inner-page {
 /* ============================================
    PACKAGES PAGE STYLES
    ============================================ */
-/* Short package cards: 1 column, 2 from 600px, 3 from 1024px. Each photo is shown whole at its
-   own shape, so cards in a row may differ in height: they line up at the top. */
+/* Short package cards: 1 column, 2 from 600px, 3 from 1024px. Every card has the same size: the
+   photo box has one fixed shape, the rows share one height (grid-auto-rows: 1fr) and the cards
+   stretch to it, with the price and buttons pinned to the bottom. */
 .packages-editorial-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: 24px;
 }
 
@@ -887,10 +889,13 @@ body.inner-page {
   text-align: center;
 }
 
-/* The whole photo (never cropped or zoomed), inset from the card's rounded corners so they do not
-   clip it; square-ish 6 px corners, a light gray while it loads. */
+/* The photo in a fixed 16:10 box (the original card shape) that it fills (object-fit: cover), so
+   no photo changes the card's size; inset from the card's rounded corners, 6 px corners, light
+   gray while it loads. Portrait photos (posters) are anchored to the top, where their title is.
+   The whole photo is shown on the package's own page. */
 .package-card-media {
   position: relative;
+  flex: none;
   padding: 10px 10px 0;
 }
 
@@ -898,8 +903,24 @@ body.inner-page {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
   border-radius: 6px;
   background: #f5f5f5;
+}
+
+.package-card-media img.pk-card-img--portrait {
+  object-position: center top;
+}
+
+/* The name: 2 lines at most, then an ellipsis (the description already stops at 2 lines). */
+.package-card-body h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Category and duration badges: a row above the package's name (cards and the package page). */

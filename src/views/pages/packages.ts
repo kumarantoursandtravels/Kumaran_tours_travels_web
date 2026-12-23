@@ -49,9 +49,19 @@ export function packageImageSize(p: Package): { width: number; height: number; n
 }
 
 /**
- * The short package card (Packages page and "More packages" on a package's page): the whole
- * photo (never cropped), the category and duration badges, name, a 2-line description, up to two
- * meta items, the price and two buttons. Everything else is on the package's own page.
+ * Card photos (Packages page, Home section): every card has the same 16:10 photo box and the
+ * photo fills it (object-fit: cover), so no photo changes a card's size. A portrait photo (a
+ * poster) is anchored to its top, where posters carry their title. The whole photo is shown only
+ * on the package's own page.
+ */
+export function isPortrait(p: Package): boolean {
+  return Boolean(p.image_size && p.image_size.height > p.image_size.width);
+}
+
+/**
+ * The short package card (Packages page and "More packages" on a package's page): the photo in a
+ * fixed box, the category and duration badges, name (2 lines at most), a 2-line description, up
+ * to two meta items, the price and two buttons. Everything else is on the package's own page.
  */
 export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
   const url = packageUrl(p);
@@ -60,9 +70,11 @@ export function packageCard(p: Package, attrs: SafeHtml | '' = ''): SafeHtml {
               <a href="${url}" class="pk-card-img-link">${pictureImg({
                 src: p.image,
                 alt: p.image_alt || p.title,
-                className: 'pk-card-img',
+                className: isPortrait(p) ? 'pk-card-img pk-card-img--portrait' : 'pk-card-img',
                 sizes: '(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw',
-                ...packageImageSize(p),
+                width: 800,
+                height: 500,
+                naturalWidth: p.image_size?.width,
               })}</a>
             </div>
             <div class="package-card-body">
