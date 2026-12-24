@@ -61,20 +61,26 @@
   if (!inDates() || alreadyShown()) return;
 
   // --- Look ---
-  // --w: the poster's width. As large as fits, never above its own size. The close button sits half
-  // outside the corner, at least 8px inside the screen; on phones, where the poster reaches almost
-  // to the edge, it sits above the corner instead so that it covers nothing.
+  // A centred column: a slim row with the close button, 8px, then the poster. --w: the poster's
+  // width. As large as fits, never above its own size. --max-h: 85% of the screen height, less on
+  // short screens so that the button row (44px with its gap) and 12px above and below always fit.
+  // Only the button and the poster take clicks: beside the button is the dark area.
   const CSS =
-    '#ketPopup{--vh:1vh;position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s ease-out;outline:none}' +
+    '#ketPopup{--vh:1vh;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--st) var(--sr) var(--sb) var(--sl);background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s ease-out;outline:none}' +
     '@supports (height:1svh){#ketPopup{--vh:1svh}}' +
     '#ketPopup.is-on{opacity:1}' +
-    '#ketPopup .ket-popup-frame{--w:min(92vw,900px,var(--natural),calc(85*var(--vh)*var(--ratio)));--h:calc(var(--w)/var(--ratio));--top:-22px;position:relative;flex:none;width:var(--w)}' +
-    '#ketPopup .ket-popup-poster{display:block;line-height:0}' +
+    '#ketPopup .ket-popup-frame{--max-h:min(85*var(--vh),100*var(--vh) - 44px - 24px - var(--st) - var(--sb));--w:min(92vw,100vw - 16px - var(--sl) - var(--sr),900px,var(--natural),var(--max-h)*var(--ratio));display:flex;flex-direction:column;flex:none;width:var(--w);pointer-events:none}' +
+    '#ketPopup .ket-popup-head{display:flex;justify-content:flex-end;height:36px;margin-bottom:8px}' +
+    '#ketPopup .ket-popup-poster{display:block;line-height:0;pointer-events:auto}' +
     '#ketPopup a.ket-popup-poster{cursor:pointer}' +
     '#ketPopup img{display:block;width:100%;height:auto;max-width:none;object-fit:contain;border-radius:0}' +
-    '#ketPopup .ket-popup-close{position:absolute;top:max(var(--top),calc(8px - (100*var(--vh) - var(--h))/2));right:max(-22px,calc(8px - (100vw - var(--w))/2));width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#fff;color:#171717;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}' +
-    '@media (max-width:639.98px){#ketPopup .ket-popup-frame{--top:-44px}}' +
-    '#ketPopup .ket-popup-close:focus-visible,#ketPopup a.ket-popup-poster:focus-visible{outline:3px solid #c58a16;outline-offset:2px}' +
+    '#ketPopup .ket-popup-close{position:relative;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #e5e5e5;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}' +
+    // The tap area: 44px, 4px around the circle (inset is measured from inside the 1px border).
+    '#ketPopup .ket-popup-close::after{content:"";position:absolute;inset:-5px}' +
+    '#ketPopup .ket-popup-close:hover,#ketPopup .ket-popup-close:focus-visible{background:#e8e8e8}' +
+    '#ketPopup .ket-popup-close:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px #111,0 2px 8px rgba(0,0,0,.25)}' +
+    '#ketPopup .ket-popup-close:active{transform:scale(.95)}' +
+    '#ketPopup a.ket-popup-poster:focus-visible{outline:3px solid #c58a16;outline-offset:2px}' +
     '@media (prefers-reduced-motion:reduce){#ketPopup{transition:none}}';
 
   const poster = d.mobile && window.matchMedia('(max-width: 639.98px)').matches ? d.mobile : d.image;
@@ -153,11 +159,14 @@
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'ket-popup-close';
-    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.setAttribute('aria-label', 'Close pop-up');
     closeBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M14 2 2 14"/><path d="m2 2 12 12"/></svg>';
 
-    frame.append(box, closeBtn);
+    const head = document.createElement('div');
+    head.className = 'ket-popup-head';
+    head.appendChild(closeBtn);
+    frame.append(head, box);
     dialog.append(style, frame);
 
     const before = document.activeElement;
@@ -185,7 +194,9 @@
         e.preventDefault();
         const stops = d.link ? [closeBtn, box] : [closeBtn];
         const at = stops.indexOf(document.activeElement);
-        stops[at < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+        const next = stops[at < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length];
+        if (next === document.activeElement) next.blur(); // so that focusing it again shows the ring
+        next.focus({ focusVisible: true });
       }
     }
 
@@ -199,7 +210,10 @@
         window.setTimeout(close, 0); // after the browser has followed the link
       });
     }
-    closeBtn.addEventListener('click', close);
+    closeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      close();
+    });
     dialog.addEventListener('click', function (e) {
       if (e.target === dialog) close();
     });
@@ -218,7 +232,8 @@
     if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     document.body.style.overflow = 'hidden';
     document.body.appendChild(dialog);
-    dialog.focus({ preventScroll: true });
+    // The focus ring is for the keyboard: it appears with the first Tab.
+    closeBtn.focus({ preventScroll: true, focusVisible: false });
     // Two frames later, so the browser has drawn it once transparent and the fade starts from there.
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {

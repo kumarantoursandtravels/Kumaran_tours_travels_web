@@ -197,14 +197,14 @@ async function main() {
         const { img, btn } = m;
         const inside = img.x >= 0 && img.y >= 0 && img.r <= width && img.b <= height;
         const ratio = Math.abs(img.w / img.h - nw / nh) < 0.01;
-        const limits = img.w <= Math.min(0.92 * width, 900, nw) + 1 && img.h <= 0.85 * height + 1;
-        const biggest = Math.abs(img.w - Math.min(0.92 * width, 900, nw, (0.85 * height * nw) / nh)) < 1.5;
-        const btnOk = btn.w >= 44 && btn.h >= 44 && btn.x >= 0 && btn.y >= 7.5 && btn.r <= width - 7.5;
-        const cover = Math.max(0, Math.min(btn.r, img.r) - btn.x) * Math.max(0, btn.b - Math.max(btn.y, img.y));
+        // Room for the button row (44px) and 12px above and below.
+        const maxH = Math.min(0.85 * height, height - 68);
+        const limits = img.w <= Math.min(0.92 * width, 900, nw) + 1 && img.h <= maxH + 1;
+        const biggest = Math.abs(img.w - Math.min(0.92 * width, 900, nw, (maxH * nw) / nh)) < 1.5;
+        const btnOk = Math.abs(btn.w - 36) < 0.1 && Math.abs(btn.h - 36) < 0.1 && btn.x >= 0 && btn.y >= 8 && btn.r <= width - 8;
         const sharpCopy = !m.src.includes('/_next/image') || m.src.includes('q=90');
         check(`${label}: whole, right shape, as large as fits; close button in the screen`, inside && ratio && limits && biggest && btnOk && m.hit && sharpCopy, m);
-        // Half outside the corner: at most the button's inner quarter, in the poster's corner.
-        check(`${label}: close button covers no more than the corner tip`, cover <= 24 * 24 || (height < 400 && cover <= 40 * 24), Math.round(cover));
+        check(`${label}: close button 8px above the poster, at its right edge`, Math.abs(img.y - btn.b - 8) < 0.5 && Math.abs(img.r - btn.r) < 0.5, { img, btn });
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${width}x${height}.png`) });
         await ctx.close();
       }
@@ -363,6 +363,46 @@ async function main() {
     await p3.keyboard.press('Escape');
     check('opens after it is closed', await shows(p3, 3000));
     await busy.close();
+  });
+
+  await step('Close button', async () => {
+    await save({ image_url: square, link_url: '/packages' });
+    const ctx = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await visit(ctx);
+    const btn = page.getByRole('button', { name: 'Close pop-up', exact: true });
+    const ring = () => btn.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle === 'solid' && getComputedStyle(e).outlineWidth === '2px');
+    const gone = async () => (await page.locator(DIALOG).count()) === 0 && page.url() === `${BASE}/`;
+    await shows(page);
+    check('has the focus when the pop-up opens, without a ring', (await btn.evaluate((e) => e === document.activeElement)) && !(await ring()));
+    const r = (await btn.boundingBox())!;
+    const area = await btn.evaluate((e) => {
+      const b = e.getBoundingClientRect();
+      const mid = [b.left + b.width / 2, b.top + b.height / 2];
+      return [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].every(([x, y]) => document.elementFromPoint(mid[0] + x, mid[1] + y) === e);
+    });
+    check('tap area of at least 44px', area);
+    await page.touchscreen.tap(r.x + r.width + 3, r.y + r.height / 2);
+    await page.waitForTimeout(400);
+    check('a tap at the edge of the tap area closes it, the link is not opened', await gone());
+    await page.reload();
+    await shows(page);
+    await page.mouse.click(60, r.y + r.height / 2);
+    check('a click on the dark area beside the button closes it', await gone());
+    await page.reload();
+    await shows(page);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    check('keyboard: visible focus ring', await ring());
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'close-focus.png') });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    check('keyboard: Enter closes it, the link is not opened', await gone());
+    await save({ image_url: square });
+    await page.reload();
+    await shows(page);
+    await page.keyboard.press('Tab');
+    check('keyboard, poster without a link: the ring shows with the first Tab', await ring());
+    await ctx.close();
   });
 
   await step('Link', async () => {
