@@ -18,6 +18,7 @@ export const NAV_GROUPS: { title: string; links: NavLink[] }[] = [
     links: [
       { href: '/admin/home', label: 'Hero & home blocks', icon: 'home' },
       { href: '/admin/testimonials', label: 'Customer reviews', icon: 'star' },
+      { href: '/admin/popup-poster', label: 'Pop-up poster', icon: 'megaphone' },
     ],
   },
   {

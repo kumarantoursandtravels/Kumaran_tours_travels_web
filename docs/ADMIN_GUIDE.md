@@ -11,6 +11,7 @@ two-factor code, if you have turned it on in **Account**).
 | Enquiries | Messages sent from the website's forms: the "Plan Your Journey" popup and the **Booking page** (marked **Booking**). |
 | Hero & home blocks | The Home page's top banner (image, video or slideshow) and its sections. |
 | Customer reviews | Reviews on the Home page. |
+| Pop-up poster | A poster that opens over the website when someone visits. |
 | Vehicles, Packages, Services, Gallery, Destinations | The items on each page, **and that page's top section: banner image and texts** ("Page hero" card at the top). |
 | About | The About page's top section ("Page hero" card: banner, texts, buttons, highlights row) and its other texts and images. |
 | Images | Every image uploaded through the admin, with its web address. |
@@ -177,6 +178,47 @@ Editor:
 The website looks the same afterwards (apart from the new Vehicles banner). Running them again
 changes nothing. Until they have run, each Page hero card shows a red notice, and saving explains
 what is missing. The website keeps its current tops meanwhile.
+
+## Pop-up poster
+
+A poster that opens over the website, for offers, festival trips or special bus bookings. Visitors
+always see the whole poster, never cropped, and close it with the round **X**, by pressing outside
+the poster, or with the Escape key.
+
+**Turn it on**
+
+1. Open **Pop-up poster** in the menu (under Home page).
+2. **Poster image**: press **Upload image** and choose your poster (JPG, PNG or WebP, up to 5 MB,
+   at least 1000 px wide). A red note appears if the image is too small to look clear.
+3. Check the **Preview** at the bottom: it shows the poster on a computer and on a phone.
+4. Turn on **Show the pop-up on the website** and press **Save pop-up poster**.
+
+The website shows it within about a minute. If you do not see it yourself, reload the page once
+more: with "Once per visit" you see it only once until you close the browser tab.
+
+**Turn it off:** switch off **Show the pop-up on the website** and save. The poster stays saved for
+next time.
+
+**Change the poster:** press **Change image**, choose the new one and save. Everyone sees the pop-up
+again, also people who had already closed the old one. (Any other saved change does this too.)
+
+**Other settings**
+
+- **Where to show**: the Home page only, or all pages.
+- **How often to show**: once per visit, once per day, or every time a page loads. "Every time" with
+  "All pages" opens it on every page a visitor goes to, which can be annoying.
+- **Link when the poster is clicked** (optional): a page such as `/packages`, a full address starting
+  with `https://`, or a WhatsApp link such as `https://wa.me/918940262025`.
+- **Start date** and **End date** (optional): the first and last day it is shown, in India time.
+- **Delay before showing** (optional): seconds to wait after the page has loaded. Normally 2.
+- **Mobile version of the poster** (optional): a taller poster for phones, only if the normal one
+  looks too small there.
+
+The pop-up waits while a visitor has the menu or the enquiry form open, or is typing.
+
+**Before the first use** (one time, for whoever manages the database): run
+`supabase/migrations/20261224000000_popup_poster.sql` in the Supabase SQL Editor. It adds one table,
+switched off, and changes nothing else. Until then the page shows a red notice and cannot save.
 
 ## Bookings (the Booking page, /booking)
 
