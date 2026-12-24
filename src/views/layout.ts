@@ -14,6 +14,7 @@ import { optimizedUrl } from '@/lib/images';
 import { pageGraph, type PageLd } from './json-ld';
 import { renderEnquiryModal } from './enquiry';
 import { needsFullIconFont } from './icon-subset';
+import { popupPosterData } from './popup-poster';
 
 export type NavKey = 'home' | 'about' | 'services' | 'packages' | 'destinations' | 'gallery' | 'vehicles' | 'contact' | 'none';
 
@@ -341,7 +342,9 @@ ${c.phones.map(
 
 export function renderPage(o: LayoutOptions): string {
   const bodyClass = o.variant === 'home' ? 'home-page' : 'home-page inner-page';
-  const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/menu.js', '/js/enquiry.js'];
+  // The pop-up poster (admin: Pop-up poster): its settings and script, only while one is switched on.
+  const popup = popupPosterData(o.path);
+  const scripts = [...(o.scripts ?? [o.variant === 'home' ? '/js/home.js' : '/js/pages.js']), '/js/menu.js', '/js/enquiry.js', ...(popup ? ['/js/popup-poster.js'] : [])];
   const body = html`<body class="${bodyClass}" data-whatsapp="${o.contact.whatsapp_number}" data-email="${o.contact.email}" data-phone="${o.contact.phones[0]?.display ?? ''}">
 ${renderHeader(o)}${renderEnquiryModal(o.contact, o.enquiryServices)}
   <main>
@@ -349,7 +352,7 @@ ${o.main}
   </main>
 ${renderFooter(o)}
 ${o.beforeScripts ?? ''}
-${scripts.map((src) => html`  <script src="${v(src)}" defer></script>`)}
+${popup ?? ''}${scripts.map((src) => html`  <script src="${v(src)}" defer></script>`)}
 </body>`;
   const doc = html`<!DOCTYPE html>
 <html lang="en-IN">

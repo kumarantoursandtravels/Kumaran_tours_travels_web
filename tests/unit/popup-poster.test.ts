@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isPosterCurrent, isPosterLink, normalizePopupPoster, parsePopupPosterInput } from '../../src/lib/popup-poster';
+import { isPosterCurrent, isPosterLink, normalizePopupPoster, parsePopupPosterInput, type PopupPoster } from '../../src/lib/popup-poster';
 
 const valid = {
   enabled: true,
@@ -61,9 +61,9 @@ test('unknown choices are refused', () => {
 });
 
 test('current: on, with an image, until the end of the end date', () => {
-  const p = normalizePopupPoster({ ...valid, end_date: '2026-12-24' });
-  assert.ok(isPosterCurrent(p, '2026-12-24'));
-  assert.ok(!isPosterCurrent(p, '2026-12-25'));
+  const p: PopupPoster = normalizePopupPoster({ ...valid, end_date: '2026-12-24' });
+  assert.equal(isPosterCurrent(p, '2026-12-24'), true);
+  assert.equal(isPosterCurrent(p, '2026-12-25'), false);
   assert.ok(!isPosterCurrent({ ...p, enabled: false }, '2026-12-24'));
   assert.ok(!isPosterCurrent({ ...p, image_url: null }, '2026-12-24'));
   assert.ok(!isPosterCurrent(null, '2026-12-24'));
