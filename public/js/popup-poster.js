@@ -61,24 +61,24 @@
   if (!inDates() || alreadyShown()) return;
 
   // --- Look ---
-  // A centred column: a slim row with the close button, 8px, then the poster. --w: the poster's
-  // width. As large as fits, never above its own size. --max-h: 85% of the screen height, less on
-  // short screens so that the button row (44px with its gap) and 12px above and below always fit.
-  // Only the button and the poster take clicks: beside the button is the dark area.
+  // The frame is exactly the poster's size, with the close button inside its top-right corner.
+  // --w: the poster's width. As large as fits, never above its own size. --max-h: 85% of the screen
+  // height, less on short screens (68px stay free).
   const CSS =
     '#ketPopup{--vh:1vh;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:var(--st) var(--sr) var(--sb) var(--sl);background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s ease-out;outline:none}' +
     '@supports (height:1svh){#ketPopup{--vh:1svh}}' +
     '#ketPopup.is-on{opacity:1}' +
-    '#ketPopup .ket-popup-frame{--max-h:min(85*var(--vh),100*var(--vh) - 44px - 24px - var(--st) - var(--sb));--w:min(92vw,100vw - 16px - var(--sl) - var(--sr),900px,var(--natural),var(--max-h)*var(--ratio));display:flex;flex-direction:column;flex:none;width:var(--w);pointer-events:none}' +
-    '#ketPopup .ket-popup-head{display:flex;justify-content:flex-end;height:36px;margin-bottom:8px}' +
-    '#ketPopup .ket-popup-poster{display:block;line-height:0;pointer-events:auto}' +
+    '#ketPopup .ket-popup-frame{--max-h:min(85*var(--vh),100*var(--vh) - 44px - 24px - var(--st) - var(--sb));--w:min(92vw,100vw - 16px - var(--sl) - var(--sr),900px,var(--natural),var(--max-h)*var(--ratio));position:relative;display:inline-block;flex:none;width:var(--w);line-height:0}' +
+    '#ketPopup .ket-popup-poster{display:block;line-height:0}' +
     '#ketPopup a.ket-popup-poster{cursor:pointer}' +
     '#ketPopup img{display:block;width:100%;height:auto;max-width:none;object-fit:contain;border-radius:0}' +
-    '#ketPopup .ket-popup-close{position:relative;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #e5e5e5;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto}' +
-    // The tap area: 44px, 4px around the circle (inset is measured from inside the 1px border).
-    '#ketPopup .ket-popup-close::after{content:"";position:absolute;inset:-5px}' +
-    '#ketPopup .ket-popup-close:hover,#ketPopup .ket-popup-close:focus-visible{background:#e8e8e8}' +
-    '#ketPopup .ket-popup-close:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px #111,0 2px 8px rgba(0,0,0,.25)}' +
+    '#ketPopup .ket-popup-close{position:absolute;top:8px;right:8px;box-sizing:border-box;width:32px;height:32px;margin:0;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(0,0,0,.9);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+    // The tap area: 44px, inside the poster (inset is measured from inside the 1px border).
+    '#ketPopup .ket-popup-close::after{content:"";position:absolute;inset:-7px}' +
+    // Tablet and desktop; a phone on its side keeps the small one.
+    '@media (min-width:640px) and (min-height:500px){#ketPopup .ket-popup-close{width:36px;height:36px}#ketPopup .ket-popup-close::after{inset:-5px}}' +
+    '#ketPopup .ket-popup-close:hover,#ketPopup .ket-popup-close:focus-visible{background:#222}' +
+    '#ketPopup .ket-popup-close:focus-visible{outline:2px solid #fff;outline-offset:0;box-shadow:0 0 0 4px #000}' +
     '#ketPopup .ket-popup-close:active{transform:scale(.95)}' +
     '#ketPopup a.ket-popup-poster:focus-visible{outline:3px solid #c58a16;outline-offset:2px}' +
     '@media (prefers-reduced-motion:reduce){#ketPopup{transition:none}}';
@@ -161,12 +161,9 @@
     closeBtn.className = 'ket-popup-close';
     closeBtn.setAttribute('aria-label', 'Close pop-up');
     closeBtn.innerHTML =
-      '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M14 2 2 14"/><path d="m2 2 12 12"/></svg>';
+      '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M13 1 1 13"/><path d="m1 1 12 12"/></svg>';
 
-    const head = document.createElement('div');
-    head.className = 'ket-popup-head';
-    head.appendChild(closeBtn);
-    frame.append(head, box);
+    frame.append(closeBtn, box);
     dialog.append(style, frame);
 
     const before = document.activeElement;

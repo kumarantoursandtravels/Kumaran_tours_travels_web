@@ -197,14 +197,15 @@ async function main() {
         const { img, btn } = m;
         const inside = img.x >= 0 && img.y >= 0 && img.r <= width && img.b <= height;
         const ratio = Math.abs(img.w / img.h - nw / nh) < 0.01;
-        // Room for the button row (44px) and 12px above and below.
+        // On short screens 68px stay free.
         const maxH = Math.min(0.85 * height, height - 68);
         const limits = img.w <= Math.min(0.92 * width, 900, nw) + 1 && img.h <= maxH + 1;
         const biggest = Math.abs(img.w - Math.min(0.92 * width, 900, nw, (maxH * nw) / nh)) < 1.5;
-        const btnOk = Math.abs(btn.w - 36) < 0.1 && Math.abs(btn.h - 36) < 0.1 && btn.x >= 0 && btn.y >= 8 && btn.r <= width - 8;
+        const d = Math.min(width, height) < 600 ? 32 : 36;
+        const btnOk = Math.abs(btn.w - d) < 0.1 && Math.abs(btn.h - d) < 0.1;
         const sharpCopy = !m.src.includes('/_next/image') || m.src.includes('q=90');
-        check(`${label}: whole, right shape, as large as fits; close button in the screen`, inside && ratio && limits && biggest && btnOk && m.hit && sharpCopy, m);
-        check(`${label}: close button 8px above the poster, at its right edge`, Math.abs(img.y - btn.b - 8) < 0.5 && Math.abs(img.r - btn.r) < 0.5, { img, btn });
+        check(`${label}: whole, right shape, as large as fits; close button ${d}px`, inside && ratio && limits && biggest && btnOk && m.hit && sharpCopy, m);
+        check(`${label}: close button inside the poster, 8px from its top and right edges`, Math.abs(btn.y - img.y - 8) < 0.1 && Math.abs(img.r - btn.r - 8) < 0.1, { img, btn });
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-${width}x${height}.png`) });
         await ctx.close();
       }
@@ -386,8 +387,8 @@ async function main() {
     check('a tap at the edge of the tap area closes it, the link is not opened', await gone());
     await page.reload();
     await shows(page);
-    await page.mouse.click(60, r.y + r.height / 2);
-    check('a click on the dark area beside the button closes it', await gone());
+    await page.mouse.click(r.x + r.width / 2, r.y - 60);
+    check('a click on the dark area above the button closes it', await gone());
     await page.reload();
     await shows(page);
     await page.keyboard.press('Tab');
